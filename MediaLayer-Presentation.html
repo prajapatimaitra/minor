@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaLayer — Minor Project Defense Presentation</title>
+
+<!-- Google Fonts: Newsreader (400/italic), Hanken Grotesk (400/600), DM Mono (400/500) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (COBALT GRID THEME)
+   =========================================== */
+:root {
+    --stage-bg: #151828;
+    --slide-bg: #F0EBDE;
+    --paper: #F0EBDE;
+    --paper-2: #E6E0CE;
+    --ink: #1F2BE0;
+    --ink-soft: #5560E5;
+    --text-ink: #16161A;
+    --grid: rgba(31, 43, 224, 0.10);
+    --ink-faint: rgba(31, 43, 224, 0.18);
+
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-sans: 'Hanken Grotesk', sans-serif;
+    --font-mono: 'DM Mono', ui-monospace, monospace;
+
+    --edge: 72px;
+    --pad-top: 86px;
+    --pad-bottom: 104px;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===========================================
+   RESET & MANDATORY FIXED-STAGE BASE (viewport-base.css)
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+    transition: opacity 0.28s ease;
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls,
+    .edit-hotzone,
+    .edit-toggle {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   PERMANENT GRAPH-PAPER GRID & SLIDE CHROME
+   =========================================== */
+.slide {
+    color: var(--text-ink);
+    font-family: var(--font-sans);
+    background: var(--paper);
+}
+
+/* Permanent 10%-opacity cobalt graph paper behind every slide */
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Top & bottom 1.5px cobalt hairlines */
+.hairlines::before,
+.hairlines::after {
+    content: "";
+    position: absolute;
+    left: var(--edge);
+    right: var(--edge);
+    height: 1.5px;
+    background: var(--ink);
+    z-index: 2;
+}
+.hairlines::before { top: 30px; }
+.hairlines::after { bottom: 24px; }
+
+.pagenum {
+    position: absolute;
+    right: var(--edge);
+    bottom: 44px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    z-index: 2;
+}
+
+.nav-hint {
+    position: absolute;
+    left: var(--edge);
+    bottom: 44px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    opacity: 0.45;
+    z-index: 2;
+}
+
+/* Main content rectangle inside chrome */
+.frame {
+    position: absolute;
+    inset: var(--pad-top) var(--edge) var(--pad-bottom) var(--edge);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===========================================
+   TYPOGRAPHY & SHARED COMPONENTS
+   =========================================== */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 20px;
+    margin-bottom: 36px;
+    flex-shrink: 0;
+}
+
+.topbar-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 74px;
+    line-height: 0.95;
+    letter-spacing: -0.008em;
+}
+
+.lab-tag {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 6px;
+}
+
+.micro {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+
+.mono-tag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+}
+
+.body-lg {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 1.42;
+}
+
+.body-md {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.48;
+}
+
+/* ===========================================
+   ANIMATIONS (.visible .reveal)
+   =========================================== */
+.cover-h1 em {
+    color: var(--ink);
+}
+.closing-h1 em {
+    color: var(--ink);
+}
+.stat-num, .vbig-figure, .index-num, .index-tag, .test-id, .test-pass {
+    color: var(--ink);
+}
+.reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+.slide.visible .cover-h1 em {
+    color: var(--ink);
+}
+.closing-h1 em {
+    color: var(--ink);
+}
+.stat-num, .vbig-figure, .index-num, .index-tag, .test-id, .test-pass {
+    color: var(--ink);
+}
+.reveal {
+    opacity: 1;
+    transform: translateY(0);
+}
+.d1 { transition-delay: 0.06s; }
+.d2 { transition-delay: 0.14s; }
+.d3 { transition-delay: 0.22s; }
+.d4 { transition-delay: 0.30s; }
+.d5 { transition-delay: 0.38s; }
+
+/* ===========================================
+   SLIDE 1: TITLE COVER
+   =========================================== */
+.cover-chrome-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 84px;
+}
+.cover-hero {
+    max-width: 1340px;
+}
+.cover-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+}
+.cover-h1 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 196px;
+    line-height: 0.90;
+    letter-spacing: -0.012em;
+    margin-bottom: 38px;
+}
+.cover-sub {
+    font-family: var(--font-sans);
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.35;
+    max-width: 1080px;
+}
+.cover-glitch {
+    position: absolute;
+    top: 84px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 32px;
+}
+.qr-patch {
+    background: var(--paper);
+    padding: 6px;
+    box-shadow: 0 0 0 2px var(--paper);
+}
+.cover-ledger {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1fr;
+    gap: 40px;
+    border-top: 1px solid var(--ink-faint);
+    padding-top: 26px;
+}
+.ledger-k {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+}
+.ledger-v {
+    font-size: 22px;
+    line-height: 1.38;
+}
+
+/* ===========================================
+   SLIDE 2: MANIFESTO / STATEMENT
+   =========================================== */
+.manifesto-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 72px;
+}
+.manifesto-quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 86px;
+    line-height: 1.06;
+    letter-spacing: -0.005em;
+    margin-bottom: 52px;
+    max-width: 1460px;
+}
+.manifesto-quote .roman {
+    font-style: normal;
+}
+.manifesto-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 32px;
+    max-width: 1460px;
+}
+.stat-num {
+    font-family: var(--font-serif);
+    font-size: 76px;
+    line-height: 0.95;
+    margin-bottom: 12px;
+}
+
+/* ===========================================
+   SLIDE 3: INDEX LIST (4 FAILURE MODES)
+   =========================================== */
+.index-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.index-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 110px 440px 1fr 220px;
+    align-items: center;
+    gap: 32px;
+    border-bottom: 1px solid var(--ink-faint);
+}
+.index-row:last-child { border-bottom: none; }
+.index-num {
+    font-family: var(--font-mono);
+    font-size: 22px;
+}
+.index-title {
+    font-family: var(--font-serif);
+    font-size: 46px;
+    line-height: 1.05;
+}
+.index-desc {
+    font-size: 23px;
+    line-height: 1.4;
+}
+.index-tag {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    text-align: right;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+/* ===========================================
+   SLIDE 4: COMMERCIAL LANDSCAPE LEDGER TABLE
+   =========================================== */
+.ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    flex: 1;
+}
+.ledger-table th {
+    text-align: left;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--ink);
+}
+.ledger-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--ink-faint);
+    font-size: 20px;
+    vertical-align: middle;
+}
+.ledger-table td.cap-name {
+    font-family: var(--font-serif);
+    font-size: 26px;
+}
+.ledger-table td.ml-col {
+    background: var(--paper-2);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 18px;
+}
+.ledger-table th.ml-col {
+    background: var(--paper-2);
+}
+
+/* ===========================================
+   SLIDE 5 & 7: DIAGRAM FRAMES
+   =========================================== */
+.diagram-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.diagram-svg-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.diagram-caption-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    border-top: 1px solid var(--ink-faint);
+    padding-top: 24px;
+}
+
+/* ===========================================
+   SLIDE 6: 3-TIER ARCHITECTURE GRID
+   =========================================== */
+.arch-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+}
+.arch-col {
+    display: flex;
+    flex-direction: column;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 24px;
+}
+.arch-col-head {
+    font-family: var(--font-serif);
+    font-size: 42px;
+    line-height: 1.05;
+    margin: 10px 0 24px 0;
+}
+.arch-item {
+    border-bottom: 1px solid var(--ink-faint);
+    padding: 18px 0;
+}
+.arch-item:last-child { border-bottom: none; }
+.arch-item-title {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+.arch-item-desc {
+    font-size: 19px;
+    line-height: 1.4;
+    opacity: 0.88;
+}
+
+/* ===========================================
+   SLIDE 8 & 9: TWO-COLUMN EDITORIAL SPREAD
+   =========================================== */
+.two-col {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+}
+.col-panel {
+    display: flex;
+    flex-direction: column;
+}
+.col-head {
+    font-family: var(--font-serif);
+    font-size: 44px;
+    line-height: 1.05;
+    margin: 12px 0 24px 0;
+}
+.rule-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.rule-item {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--ink-faint);
+}
+.rule-item:last-child { border-bottom: none; }
+.rule-item-title {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+/* ===========================================
+   SLIDE 10: TAMPER-EVIDENT RECEIPT
+   =========================================== */
+.receipt-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 64px;
+    align-items: start;
+}
+.formula-block {
+    border: 1.5px solid var(--ink);
+    background: var(--paper-2);
+    padding: 32px;
+    margin-bottom: 32px;
+}
+.formula-code {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    line-height: 1.55;
+    margin-top: 14px;
+}
+
+/* ===========================================
+   SLIDE 11: COST MODEL & PIXEL-STACK BARS
+   =========================================== */
+.cost-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 64px;
+    align-items: stretch;
+}
+.vbig-figure {
+    font-family: var(--font-serif);
+    font-size: 176px;
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+    margin: 12px 0 18px 0;
+}
+.pixel-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 430px;
+    padding: 24px 20px 0 20px;
+    border-bottom: 1.5px solid var(--ink);
+}
+.bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 140px;
+}
+.bar-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+}
+.bar-stack {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    width: 96px;
+}
+.cell {
+    height: 16px;
+    background: var(--grid);
+}
+.cell.on {
+    background: var(--ink);
+}
+.bar-lbl {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* ===========================================
+   SLIDE 12 & 13: DENSE ENGINEERING / TEST LEDGERS
+   =========================================== */
+.eng-row {
+    display: grid;
+    grid-template-columns: 320px 1fr 1fr;
+    gap: 32px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--ink-faint);
+    align-items: baseline;
+}
+.eng-row.head {
+    border-bottom: 1.5px solid var(--ink);
+    padding: 12px 0;
+}
+.eng-row:last-child { border-bottom: none; }
+
+.test-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 56px;
+    flex: 1;
+}
+.test-item {
+    display: grid;
+    grid-template-columns: 64px 1fr 84px;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ink-faint);
+}
+.test-id {
+    font-family: var(--font-mono);
+    font-size: 17px;
+}
+.test-pass {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    text-align: right;
+}
+
+/* ===========================================
+   SLIDE 15: CLOSING / COLOPHON
+   =========================================== */
+.closing-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.closing-h1 {
+    font-family: var(--font-serif);
+    font-size: 132px;
+    line-height: 0.96;
+    letter-spacing: -0.008em;
+    max-width: 1420px;
+    margin-bottom: 44px;
+}
+.closing-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    border-top: 1.5px solid var(--ink);
+    padding-top: 32px;
+    margin-bottom: 48px;
+}
+
+/* ===========================================
+   INLINE EDITING CONTROLS (OUTSIDE STAGE)
+   =========================================== */
+.edit-hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 80px;
+    z-index: 10000;
+    cursor: pointer;
+}
+.edit-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px 16px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 10001;
+}
+.edit-toggle.show,
+.edit-toggle.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+.edit-toggle.active {
+    background: var(--ink);
+    color: var(--paper);
+}
+[contenteditable="true"] {
+    outline: 1.5px dashed var(--ink-soft);
+    outline-offset: 4px;
+}
+</style>
+</head>
+<body>
+
+<!-- Inline edit mode trigger (top-left hotzone + E key) -->
+<div class="edit-hotzone" title="Hover or click to edit text (E)"></div>
+<button class="edit-toggle" id="editToggle" title="Toggle edit mode (E) · Ctrl+S to save">EDIT TEXT (E)</button>
+
+<div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+        <!-- === SLIDE 01: TITLE COVER === -->
+        <section class="slide hairlines active" aria-label="Title Slide">
+            <div class="frame">
+                <div class="cover-chrome-top reveal d1">
+                    <span>NAVRACHANA UNIVERSITY // B.TECH (CSE)</span>
+                    <span>MINOR PROJECT DEFENSE · NOVEMBER 2026</span>
+                </div>
+
+                <div class="cover-hero">
+                    <div class="cover-eyebrow reveal d1">01 — SECURE VIDEO COLLABORATION &amp; PUBLISHING</div>
+                    <h1 class="cover-h1 reveal d2">Media<em>Layer</em></h1>
+                    <p class="cover-sub reveal d3">
+                        One accountable workspace between creator and editor: zero-download signed streaming, server-enforced approvals, OAuth-delegated publishing, and tamper-evident receipts.
+                    </p>
+                </div>
+
+                <div class="cover-glitch reveal d3" aria-hidden="true">
+                    <svg width="160" height="280" viewBox="0 0 160 280" fill="none">
+                        <rect x="120" y="0" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="80" y="40" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="120" y="40" width="40" height="40" fill="#5560E5" opacity="0.4"/>
+                        <rect x="40" y="80" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="80" y="120" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="0" y="160" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="40" y="160" width="40" height="40" fill="#5560E5" opacity="0.5"/>
+                        <rect x="80" y="200" width="40" height="40" fill="#1F2BE0"/>
+                        <rect x="120" y="240" width="40" height="40" fill="#1F2BE0"/>
+                    </svg>
+                    <div class="qr-patch">
+                        <svg width="96" height="96" viewBox="0 0 8 8" fill="#1F2BE0">
+                            <rect x="0" y="0" width="3" height="3"/><rect x="5" y="0" width="3" height="3"/>
+                            <rect x="1" y="1" width="1" height="1" fill="#F0EBDE"/><rect x="6" y="1" width="1" height="1" fill="#F0EBDE"/>
+                            <rect x="4" y="2" width="1" height="2"/><rect x="2" y="4" width="2" height="1"/>
+                            <rect x="0" y="5" width="3" height="3"/><rect x="1" y="6" width="1" height="1" fill="#F0EBDE"/>
+                            <rect x="4" y="5" width="2" height="2"/><rect x="7" y="6" width="1" height="2"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="cover-ledger reveal d4">
+                    <div>
+                        <div class="ledger-k">Project Team</div>
+                        <div class="ledger-v">Vikas Patanvadiya (24000605) · Maitra Prajapati (24000493)<br>Krishna Patel (24000131) · Nidhi Patel (24000066)</div>
+                    </div>
+                    <div>
+                        <div class="ledger-k">Guided By</div>
+                        <div class="ledger-v">Ms. Ujwala Petigara<br>Assistant Professor, CSE</div>
+                    </div>
+                    <div>
+                        <div class="ledger-k">Implementation</div>
+                        <div class="ledger-v">194 Commits · 8 Months<br>TypeScript Monorepo</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">01 / 15</div>
+        </section>
+
+        <!-- === SLIDE 02: THE PROBLEM STATEMENT === -->
+        <section class="slide hairlines" aria-label="Problem Statement">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">The Handover Gap</h2>
+                    <span class="lab-tag">CHAPTER 1 // PROBLEM DEFINITION</span>
+                </header>
+                <div class="manifesto-wrap">
+                    <p class="manifesto-quote reveal d2">
+                        Creators trade a <span class="roman">workflow problem</span> for an <span class="roman">account-security problem</span> — handing over channel passwords because review and publishing live in four disconnected tools.
+                    </p>
+                    <div class="manifesto-stats reveal d3">
+                        <div>
+                            <div class="stat-num">1–3 GB</div>
+                            <div class="body-md">Typical 10–20 min 1080p export crossing consumer links 3+ times per cycle.</div>
+                        </div>
+                        <div>
+                            <div class="stat-num">~9 GB</div>
+                            <div class="body-md">Moved across consumer connections for a single 2-round video item (4.5 GB on creator's link).</div>
+                        </div>
+                        <div>
+                            <div class="stat-num">0%</div>
+                            <div class="body-md">Scope limitation or auditability when a channel password is shared directly with an editor.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">02 / 15</div>
+        </section>
+
+        <!-- === SLIDE 03: FOUR DECOMPOSED FAILURE MODES === -->
+        <section class="slide hairlines" aria-label="Four Failure Modes">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Four Failure Modes</h2>
+                    <span class="lab-tag">SECTION 1.3 // DECOMPOSED PROBLEM</span>
+                </header>
+                <div class="index-list">
+                    <div class="index-row reveal d1">
+                        <span class="index-num">01</span>
+                        <span class="index-title">Transfer</span>
+                        <span class="index-desc">Multi-gigabyte masters travel via Drive/WeTransfer, burning ~25 min of upload/download time and filling local disks.</span>
+                        <span class="index-tag">BANDWIDTH COST</span>
+                    </div>
+                    <div class="index-row reveal d2">
+                        <span class="index-num">02</span>
+                        <span class="index-title">Decision</span>
+                        <span class="index-desc">Approval and rejection live in WhatsApp/chat threads with no version anchor or enforced state.</span>
+                        <span class="index-tag">AMBIGUITY</span>
+                    </div>
+                    <div class="index-row reveal d3">
+                        <span class="index-num">03</span>
+                        <span class="index-title">Authority</span>
+                        <span class="index-desc">Publishing forces either manual creator re-upload or surrendering full-account credentials to the editor.</span>
+                        <span class="index-tag">SECURITY RISK</span>
+                    </div>
+                    <div class="index-row reveal d4">
+                        <span class="index-num">04</span>
+                        <span class="index-title">Record</span>
+                        <span class="index-desc">When an invoice or premature upload is disputed, there is no tamper-evident proof of who approved what.</span>
+                        <span class="index-tag">PROVENANCE GAP</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">03 / 15</div>
+        </section>
+
+        <!-- === SLIDE 04: LITERATURE & COMMERCIAL LANDSCAPE === -->
+        <section class="slide hairlines" aria-label="Commercial Landscape">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Commercial &amp; Research Gap</h2>
+                    <span class="lab-tag">CHAPTER 2 // TABLE 2.1 COMPARISON</span>
+                </header>
+                <table class="ledger-table reveal d2">
+                    <thead>
+                        <tr>
+                            <th style="width: 28%;">Capability</th>
+                            <th>Frame.io / Replay / Vimeo</th>
+                            <th>Opus Clip</th>
+                            <th>Buffer / Hootsuite</th>
+                            <th class="ml-col">MediaLayer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="cap-name">Review without download</td>
+                            <td>Yes</td>
+                            <td>n/a</td>
+                            <td>No</td>
+                            <td class="ml-col">Yes (Signed CDN)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Enforced approval state machine</td>
+                            <td>Partial</td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td class="ml-col">Yes (Server-guarded)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Publishes to creator's YouTube &amp; Reels</td>
+                            <td>No (Vimeo partial)</td>
+                            <td>No</td>
+                            <td>Yes</td>
+                            <td class="ml-col">Yes (OAuth 2.0)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Removes credential sharing</td>
+                            <td>n/a</td>
+                            <td>n/a</td>
+                            <td>Yes</td>
+                            <td class="ml-col">Yes (Upload-scoped)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Derives short-form clips from a master</td>
+                            <td>No</td>
+                            <td>Yes</td>
+                            <td>No</td>
+                            <td class="ml-col">Planned (Ch. 5)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Verifiable approval receipt</td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td class="ml-col">Yes (SHA-256 Memo)</td>
+                        </tr>
+                        <tr>
+                            <td class="cap-name">Two-person creator team pricing</td>
+                            <td>Enterprise</td>
+                            <td>Yes (post-pub)</td>
+                            <td>Partial</td>
+                            <td class="ml-col">Yes ($9 / mo target)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">04 / 15</div>
+        </section>
+
+        <!-- === SLIDE 05: PROPOSED MEDIALAYER WORKFLOW === -->
+        <section class="slide hairlines" aria-label="Proposed Workflow">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">One Accountable Surface</h2>
+                    <span class="lab-tag">SECTION 1.3 // PROPOSED TO-BE WORKFLOW</span>
+                </header>
+                <div class="diagram-box">
+                    <div class="diagram-svg-wrap reveal d2">
+                        <svg width="1760" height="440" viewBox="0 0 1760 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Nodes -->
+                            <rect x="10" y="130" width="260" height="160" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="32" y="172" fill="#5560E5" font-family="DM Mono" font-size="16">01 // EDITOR</text>
+                            <text x="32" y="218" fill="#1F2BE0" font-family="Newsreader" font-size="36">Upload Once</text>
+                            <text x="32" y="254" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="18">XHR multipart + progress</text>
+
+                            <path d="M270 210 H350" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="350,203 364,210 350,217" fill="#1F2BE0"/>
+
+                            <rect x="364" y="130" width="280" height="160" stroke="#1F2BE0" stroke-width="2" fill="#E6E0CE"/>
+                            <text x="386" y="172" fill="#5560E5" font-family="DM Mono" font-size="16">02 // STORAGE</text>
+                            <text x="386" y="218" fill="#1F2BE0" font-family="Newsreader" font-size="36">Single Master</text>
+                            <text x="386" y="254" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="18">Private Cloudinary object</text>
+
+                            <path d="M644 210 H724" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="724,203 738,210 724,217" fill="#1F2BE0"/>
+
+                            <rect x="738" y="130" width="280" height="160" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="760" y="172" fill="#5560E5" font-family="DM Mono" font-size="16">03 // CREATOR</text>
+                            <text x="760" y="218" fill="#1F2BE0" font-family="Newsreader" font-size="36">Signed Stream</text>
+                            <text x="760" y="254" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="18">1-hr URL, zero download</text>
+
+                            <path d="M1018 210 H1098" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="1098,203 1112,210 1098,217" fill="#1F2BE0"/>
+
+                            <rect x="1112" y="130" width="280" height="160" stroke="#1F2BE0" stroke-width="2" fill="#E6E0CE"/>
+                            <text x="1134" y="172" fill="#5560E5" font-family="DM Mono" font-size="16">04 // STATE GATE</text>
+                            <text x="1134" y="218" fill="#1F2BE0" font-family="Newsreader" font-size="36">Approve / Reject</text>
+                            <text x="1134" y="254" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="18">Mandatory feedback on reject</text>
+
+                            <path d="M1392 210 H1472" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="1472,203 1486,210 1472,217" fill="#1F2BE0"/>
+
+                            <rect x="1486" y="40" width="264" height="145" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="1508" y="80" fill="#5560E5" font-family="DM Mono" font-size="15">05A // OAUTH PUBLISH</text>
+                            <text x="1508" y="122" fill="#1F2BE0" font-family="Newsreader" font-size="32">YouTube &amp; Meta</text>
+                            <text x="1508" y="156" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="17">Server-to-server transfer</text>
+
+                            <rect x="1486" y="235" width="264" height="145" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="1508" y="275" fill="#5560E5" font-family="DM Mono" font-size="15">05B // PROVENANCE</text>
+                            <text x="1508" y="317" fill="#1F2BE0" font-family="Newsreader" font-size="32">Ledger Receipt</text>
+                            <text x="1508" y="351" fill="#1F2BE0" font-family="Hanken Grotesk" font-size="17">16-char SHA-256 memo</text>
+
+                            <!-- Branch lines to 05A & 05B -->
+                            <path d="M1432 210 V112 H1472" stroke="#1F2BE0" stroke-width="2"/>
+                            <path d="M1432 210 V308 H1472" stroke="#1F2BE0" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="diagram-caption-row reveal d3">
+                        <div>
+                            <div class="micro">01 · NO LOCAL COPY</div>
+                            <p class="body-md" style="margin-top:8px;">Creator's personal data movement drops from ~4.5 GB to only the segments watched.</p>
+                        </div>
+                        <div>
+                            <div class="micro">02 · INVITE-CODE PAIRING</div>
+                            <p class="body-md" style="margin-top:8px;">Creators share a unique code; editors link without exposing e-mail or credentials.</p>
+                        </div>
+                        <div>
+                            <div class="micro">03 · ASYMMETRIC AUTHORITY</div>
+                            <p class="body-md" style="margin-top:8px;">Editors submit &amp; resubmit; only creators approve, schedule, and publish.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">05 / 15</div>
+        </section>
+
+        <!-- === SLIDE 06: SYSTEM ARCHITECTURE === -->
+        <section class="slide hairlines" aria-label="System Architecture">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">System Architecture</h2>
+                    <span class="lab-tag">SECTION 3.3 &amp; 4.2 // MODULAR MONOLITH</span>
+                </header>
+                <div class="arch-grid">
+                    <div class="arch-col reveal d1">
+                        <span class="mono-tag">TIER 01 // PRESENTATION</span>
+                        <h3 class="arch-col-head">React 18 PWA</h3>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Vite + TypeScript + shadcn/ui</div>
+                            <div class="arch-item-desc">Static SPA deployed on Vercel edge network; shared types from api-zod.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">TanStack Query</div>
+                            <div class="arch-item-desc">Optimistic updates on approve/reject so decisions feel instantaneous.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Installable Service Worker</div>
+                            <div class="arch-item-desc">Mobile-first review queue; creator decisions completed in two taps.</div>
+                        </div>
+                    </div>
+
+                    <div class="arch-col reveal d2">
+                        <span class="mono-tag">TIER 02 // APPLICATION</span>
+                        <h3 class="arch-col-head">Express 5 API</h3>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Fixed Security Middleware</div>
+                            <div class="arch-item-desc">Helmet, restricted CORS, gzip, rate limiting (15/15m auth), JWT, RBAC, Zod.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Single-File esbuild Bundle</div>
+                            <div class="arch-item-desc">Compiled to CJS for fast container cold starts behind /api/healthz probe.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Background Workers</div>
+                            <div class="arch-item-desc">Async YouTube/Meta publishing, scheduled releases, and receipt anchoring.</div>
+                        </div>
+                    </div>
+
+                    <div class="arch-col reveal d3">
+                        <span class="mono-tag">TIER 03 // DATA &amp; SERVICES</span>
+                        <h3 class="arch-col-head">Neon + External</h3>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Neon PostgreSQL + Drizzle ORM</div>
+                            <div class="arch-item-desc">9 relational tables; schema drift becomes a compile-time error.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">Cloudinary Object Storage + CDN</div>
+                            <div class="arch-item-desc">Private single master; issues 1-hour signed streaming URLs on demand.</div>
+                        </div>
+                        <div class="arch-item">
+                            <div class="arch-item-title">YouTube, Meta, Solana, SMTP</div>
+                            <div class="arch-item-desc">Delegated publishing, tamper-evident memo anchoring, and notifications.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">06 / 15</div>
+        </section>
+
+        <!-- === SLIDE 07: SUBMISSION LIFECYCLE STATE MACHINE === -->
+        <section class="slide hairlines" aria-label="State Machine">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Submission State Machine</h2>
+                    <span class="lab-tag">SECTION 3.5 // SERVER-ENFORCED TRANSITIONS</span>
+                </header>
+                <div class="diagram-box">
+                    <div class="diagram-svg-wrap reveal d2">
+                        <svg width="1740" height="450" viewBox="0 0 1740 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Start circle -->
+                            <circle cx="50" cy="200" r="18" fill="#1F2BE0"/>
+                            <path d="M68 200 H170" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="170,193 184,200 170,207" fill="#1F2BE0"/>
+                            <text x="82" y="182" fill="#1F2BE0" font-family="DM Mono" font-size="15">create (editor)</text>
+
+                            <!-- pending -->
+                            <rect x="184" y="140" width="250" height="120" rx="14" stroke="#1F2BE0" stroke-width="2.5" fill="#E6E0CE"/>
+                            <text x="309" y="210" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="40">pending</text>
+
+                            <!-- pending -> approved -->
+                            <path d="M434 185 H650" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="650,178 664,185 650,192" fill="#1F2BE0"/>
+                            <text x="542" y="168" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">approve (creator)</text>
+
+                            <!-- approved -> pending (rollback) -->
+                            <path d="M664 225 H448" stroke="#5560E5" stroke-width="1.5" stroke-dasharray="6 4"/>
+                            <polygon points="448,218 434,225 448,232" fill="#5560E5"/>
+                            <text x="542" y="252" text-anchor="middle" fill="#5560E5" font-family="DM Mono" font-size="14">rollback</text>
+
+                            <!-- approved -->
+                            <rect x="664" y="140" width="270" height="120" rx="14" stroke="#1F2BE0" stroke-width="2.5" fill="#F0EBDE"/>
+                            <text x="799" y="200" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="40">approved</text>
+                            <text x="799" y="236" text-anchor="middle" fill="#5560E5" font-family="DM Mono" font-size="15">+ optional scheduled_at</text>
+
+                            <!-- pending -> rejected -->
+                            <path d="M309 260 V360 H650" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="650,353 664,360 650,367" fill="#1F2BE0"/>
+                            <text x="485" y="344" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">reject + mandatory feedback</text>
+
+                            <!-- rejected -->
+                            <rect x="664" y="305" width="270" height="110" rx="14" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="799" y="370" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="38">rejected</text>
+
+                            <!-- rejected -> pending -->
+                            <path d="M664 385 H260 V274" stroke="#5560E5" stroke-width="1.5" stroke-dasharray="6 4"/>
+                            <polygon points="253,274 260,260 267,274" fill="#5560E5"/>
+                            <text x="450" y="410" text-anchor="middle" fill="#5560E5" font-family="DM Mono" font-size="14">resubmit / rollback</text>
+
+                            <!-- approved -> uploaded -->
+                            <path d="M934 200 H1250" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="1250,193 1264,200 1250,207" fill="#1F2BE0"/>
+                            <text x="1092" y="180" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">publish now / due worker</text>
+
+                            <!-- uploaded (terminal) -->
+                            <rect x="1264" y="140" width="290" height="120" rx="14" stroke="#1F2BE0" stroke-width="3" fill="#E6E0CE"/>
+                            <text x="1409" y="198" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="40">uploaded</text>
+                            <text x="1409" y="234" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">terminal · no rollback</text>
+
+                            <!-- End circle -->
+                            <path d="M1554 200 H1640" stroke="#1F2BE0" stroke-width="2"/>
+                            <circle cx="1664" cy="200" r="22" stroke="#1F2BE0" stroke-width="2" fill="none"/>
+                            <circle cx="1664" cy="200" r="12" fill="#1F2BE0"/>
+                        </svg>
+                    </div>
+                    <div class="diagram-caption-row reveal d3">
+                        <div>
+                            <div class="micro">GUARDS ON EVERY ROUTE</div>
+                            <p class="body-md" style="margin-top:8px;">Valid JWT → Role check → Record ownership → Legal state transition.</p>
+                        </div>
+                        <div>
+                            <div class="micro">MANDATORY FEEDBACK</div>
+                            <p class="body-md" style="margin-top:8px;">Rejecting without written notes is blocked at schema validation.</p>
+                        </div>
+                        <div>
+                            <div class="micro">APPEND-ONLY AUDIT</div>
+                            <p class="body-md" style="margin-top:8px;">Every state transition writes an immutable audit row + notification.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">07 / 15</div>
+        </section>
+
+        <!-- === SLIDE 08: SECURITY & ZERO-DOWNLOAD STREAMING === -->
+        <section class="slide hairlines" aria-label="Security Design">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Security &amp; Signed Delivery</h2>
+                    <span class="lab-tag">SECTION 3.6 // DEFENCE IN DEPTH</span>
+                </header>
+                <div class="two-col">
+                    <div class="col-panel reveal d2">
+                        <span class="mono-tag">01 // TRUST BOUNDARIES</span>
+                        <h3 class="col-head">Two-Layer Authorization</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">Role Middleware + Ownership Check</div>
+                                <div class="body-md">Role alone allows horizontal escalation; every handler also verifies record ownership against the user ID.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Zero Distribution Passwords</div>
+                                <div class="body-md">No password field or code path exists for YouTube or Instagram. OAuth tokens remain server-side only.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Boundary Validation &amp; Hardening</div>
+                                <div class="body-md">Zod schemas validate every payload; secrets are env-injected and scanned against client bundles.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-panel reveal d3">
+                        <span class="mono-tag">02 // PRIVATE MEDIA ACCESS</span>
+                        <h3 class="col-head">1-Hour Signed Streaming</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">No Durable URLs in API Payloads</div>
+                                <div class="body-md">Submission records return a <span class="mono-tag">hasFile</span> boolean — never raw storage paths.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Per-Request Signed CDN URL</div>
+                                <div class="body-md"><span class="mono-tag">GET /api/stream/:id/url</span> re-checks authorization and issues a 1-hour expiring Cloudinary URL.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Zero API Bandwidth Bottleneck</div>
+                                <div class="body-md">Browser streams progressively from the nearest CDN edge; the Express API never proxies video bytes.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">08 / 15</div>
+        </section>
+
+        <!-- === SLIDE 09: DELEGATED PUBLISHING === -->
+        <section class="slide hairlines" aria-label="Delegated Publishing">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Delegated Publishing</h2>
+                    <span class="lab-tag">SECTION 4.3.5 &amp; 4.3.6 // OAUTH 2.0</span>
+                </header>
+                <div class="two-col">
+                    <div class="col-panel reveal d2">
+                        <span class="mono-tag">PLATFORM A // YOUTUBE DATA API v3</span>
+                        <h3 class="col-head">Async Resumable Upload</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">Least-Privilege Scope</div>
+                                <div class="body-md">Uses <span class="mono-tag">youtube.upload</span> only — cannot delete the channel, read monetization, or alter recovery settings.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Beating the 30s Host Timeout</div>
+                                <div class="body-md">Route returns <span class="mono-tag">202 Accepted</span> immediately; a background job streams the 2 GB master to YouTube while client polls every 5s.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Timezone-Aware Scheduling</div>
+                                <div class="body-md">Stores release timestamp + IANA timezone so "9:00 AM" survives travel and DST shifts.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-panel reveal d3">
+                        <span class="mono-tag">PLATFORM B // META GRAPH API</span>
+                        <h3 class="col-head">3-Step Container Contract</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">1. Create → 2. Poll → 3. Publish</div>
+                                <div class="body-md">Meta does not accept direct file uploads: server creates a media container with a fetchable URL, polls until <span class="mono-tag">FINISHED</span>, then publishes.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">CSRF-Protected OAuth Callback</div>
+                                <div class="body-md">Single-use, expiring <span class="mono-tag">state</span> persisted server-side in <span class="mono-tag">instagram_oauth_states</span>.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">App Review Compliance</div>
+                                <div class="body-md">Ships live Privacy Policy, Terms of Service, and working Data Deletion endpoint.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">09 / 15</div>
+        </section>
+
+        <!-- === SLIDE 10: TAMPER-EVIDENT APPROVAL RECEIPTS === -->
+        <section class="slide hairlines" aria-label="Approval Receipts">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Tamper-Evident Receipts</h2>
+                    <span class="lab-tag">SECTION 3.7 &amp; 4.3.9 // WORKFLOW PROVENANCE</span>
+                </header>
+                <div class="receipt-layout">
+                    <div class="reveal d2">
+                        <div class="formula-block">
+                            <div class="micro">CANONICAL DIGEST CONSTRUCTION</div>
+                            <div class="formula-code">
+                                canonical = "${videoId}|${projectId}|${version}|${approverId}|${ts}"<br>
+                                digest = SHA256(canonical).slice(0, 16)<br>
+                                memo = JSON.stringify({ app: "medialayer", d: digest })
+                            </div>
+                        </div>
+                        <p class="body-lg">
+                            Proves <em>who approved what, and when</em> without trusting the application database — and without exposing any media, title, or personal data on a public ledger.
+                        </p>
+                    </div>
+
+                    <div class="rule-list reveal d3">
+                        <div class="rule-item">
+                            <div class="rule-item-title">01 · Zero PII Leaves System</div>
+                            <div class="body-md">Public Solana Memo stores only a 16-hex-character digest.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-title">02 · Independent Verification</div>
+                            <div class="body-md">Either party holding the 5 canonical facts can recompute and verify the match.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-title">03 · Evidence, Not a Control</div>
+                            <div class="body-md">Anchored asynchronously off the critical path; ledger downtime never blocks an approval.</div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-item-title">04 · Versioned History</div>
+                            <div class="body-md">Rollback + re-approval writes receipt v2 rather than overwriting v1.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">10 / 15</div>
+        </section>
+
+        <!-- === SLIDE 11: COST MODEL & CAPACITY ANALYSIS === -->
+        <section class="slide hairlines" aria-label="Cost Model">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Cost Model &amp; Unit Economics</h2>
+                    <span class="lab-tag">SECTION 3.9 // PARAMETRIC ANALYSIS</span>
+                </header>
+                <div class="cost-layout">
+                    <div class="reveal d2">
+                        <span class="mono-tag">ACTIVE CREATOR MEDIA COST / MONTH</span>
+                        <div class="vbig-figure">$2.48</div>
+                        <p class="body-lg" style="margin-bottom: 28px;">
+                            ~28% of a $9/mo creator plan (at 8 submissions × 1.5 GB, 60-day retention, 4 published).
+                        </p>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">Lever 1: 30-Day Post-Publish Deletion</div>
+                                <div class="body-md">Halves stored volume (-$0.45/mo); receipt digest survives deletion.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Lever 2: 720p Review Proxy</div>
+                                <div class="body-md">Cuts review egress ~75%, dropping total media cost by 30% to ~$1.75/mo.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Break-Even Point</div>
+                                <div class="body-md">~7 paying creators today ($41/mo fixed) · ~38 with planned AI GPU ($241/mo).</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reveal d3" style="display:flex; flex-direction:column; justify-content:center;">
+                        <div class="micro" style="margin-bottom: 16px;">MONTHLY COST BREAKDOWN (USD / CREATOR)</div>
+                        <div class="pixel-chart">
+                            <!-- Stored Volume: $0.96 -> 10/12 cells -->
+                            <div class="bar-col">
+                                <span class="bar-val">$0.96</span>
+                                <div class="bar-stack">
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell"></div><div class="cell"></div>
+                                </div>
+                                <span class="bar-lbl">Storage<br>12 GB-mo</span>
+                            </div>
+                            <!-- Review Egress: $0.98 -> 10/12 cells -->
+                            <div class="bar-col">
+                                <span class="bar-val">$0.98</span>
+                                <div class="bar-stack">
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell"></div><div class="cell"></div>
+                                </div>
+                                <span class="bar-lbl">Review<br>10.9 GB</span>
+                            </div>
+                            <!-- Publish Egress: $0.54 -> 6/12 cells -->
+                            <div class="bar-col">
+                                <span class="bar-val">$0.54</span>
+                                <div class="bar-stack">
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                                    <div class="cell"></div><div class="cell"></div>
+                                </div>
+                                <span class="bar-lbl">Publish<br>6.0 GB</span>
+                            </div>
+                            <!-- With Proxy Target: $1.75 total -> 9/12 -->
+                            <div class="bar-col">
+                                <span class="bar-val">$1.75</span>
+                                <div class="bar-stack">
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div>
+                                    <div class="cell"></div><div class="cell"></div>
+                                </div>
+                                <span class="bar-lbl">With Proxy<br>(Target)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">11 / 15</div>
+        </section>
+
+        <!-- === SLIDE 12: ENGINEERING PROBLEMS & RESOLUTIONS === -->
+        <section class="slide hairlines" aria-label="Engineering Resolutions">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Engineering Resolutions</h2>
+                    <span class="lab-tag">SECTION 4.7 // TABLE 4.4 PRODUCTION LESSONS</span>
+                </header>
+                <div class="reveal d2" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div class="eng-row head">
+                        <span class="micro">Problem Encountered</span>
+                        <span class="micro">Root Cause</span>
+                        <span class="micro">Implemented Resolution</span>
+                    </div>
+                    <div class="eng-row">
+                        <span class="mono-tag">YouTube uploads failed ~30s</span>
+                        <span class="body-md">Container host terminates long-held HTTP requests.</span>
+                        <span class="body-md">Return <span class="mono-tag">202 Accepted</span> immediately; run background transfer + 5s polling.</span>
+                    </div>
+                    <div class="eng-row">
+                        <span class="mono-tag">Files vanished on restart</span>
+                        <span class="body-md">Ephemeral container filesystem wipes local disk.</span>
+                        <span class="body-md">Treat disk as scratch only; push to Cloudinary and unlink temp file immediately.</span>
+                    </div>
+                    <div class="eng-row">
+                        <span class="mono-tag">Instagram Reels failed</span>
+                        <span class="body-md">Publish called before Meta finished ingesting container.</span>
+                        <span class="body-md">Poll container status to <span class="mono-tag">FINISHED</span>; log each step's error separately.</span>
+                    </div>
+                    <div class="eng-row">
+                        <span class="mono-tag">Self-transfer plan bypass</span>
+                        <span class="body-md">Payer wallet equaled platform wallet, verifying 0-value tx.</span>
+                        <span class="body-md">Verify receiver balance actually increased; explicitly reject self-transfers.</span>
+                    </div>
+                    <div class="eng-row">
+                        <span class="mono-tag">OAuth CSRF &amp; Cold Starts</span>
+                        <span class="body-md">Unvalidated callback state; scale-to-zero latency.</span>
+                        <span class="body-md">Server-persisted single-use OAuth state; esbuild single-file CJS + health probe.</span>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">12 / 15</div>
+        </section>
+
+        <!-- === SLIDE 13: TESTING & VALIDATION === -->
+        <section class="slide hairlines" aria-label="Testing and Validation">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Testing &amp; Validation</h2>
+                    <span class="lab-tag">SECTION 4.5 // 15 OF 15 CASES PASSING</span>
+                </header>
+                <div class="test-grid reveal d2">
+                    <div>
+                        <div class="test-item"><span class="test-id">T1</span><span class="body-md">1.2 GB master upload with live progress</span><span class="test-pass">PASS</span></div>
+                        <div class="test-item"><span class="test-id">T2</span><span class="body-md">Browser playback without download or raw URL</span><span class="test-pass">PASS</span></div>
+                        <div class="test-item"><span class="test-id">T3</span><span class="body-md">Cross-creator access attempt with valid token</span><span class="test-pass">403/404</span></div>
+                        <div class="test-item"><span class="test-id">T4</span><span class="body-md">Editor calls <span class="mono-tag">/approve</span> route directly</span><span class="test-pass">BLOCKED</span></div>
+                        <div class="test-item"><span class="test-id">T5</span><span class="body-md">Reject submitted with empty feedback body</span><span class="test-pass">BLOCKED</span></div>
+                        <div class="test-item"><span class="test-id">T6</span><span class="body-md">Signed URL replayed after 1-hour expiry</span><span class="test-pass">REJECTED</span></div>
+                        <div class="test-item"><span class="test-id">T7–T8</span><span class="body-md">Async YouTube &amp; Instagram Reels publishing</span><span class="test-pass">PASS</span></div>
+                    </div>
+                    <div>
+                        <div class="test-item"><span class="test-id">T9</span><span class="body-md">4th submission in month on free plan</span><span class="test-pass">QUOTA</span></div>
+                        <div class="test-item"><span class="test-id">T10</span><span class="body-md">Self-transfer plan payment attempt</span><span class="test-pass">REJECTED</span></div>
+                        <div class="test-item"><span class="test-id">T11</span><span class="body-md">Approval while Solana RPC is unreachable</span><span class="test-pass">SUCCEEDS</span></div>
+                        <div class="test-item"><span class="test-id">T12</span><span class="body-md">Scheduled release + idempotent reminders</span><span class="test-pass">PASS</span></div>
+                        <div class="test-item"><span class="test-id">T13</span><span class="body-md">Repository &amp; client bundle secret scan</span><span class="test-pass">CLEAN</span></div>
+                        <div class="test-item"><span class="test-id">T14</span><span class="body-md">Rollback attempt on already-published item</span><span class="test-pass">REFUSED</span></div>
+                        <div class="test-item"><span class="test-id">T15</span><span class="body-md">Android PWA install &amp; 2-tap review decision</span><span class="test-pass">PASS</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">13 / 15</div>
+        </section>
+
+        <!-- === SLIDE 14: LIMITATIONS & FUTURE SCOPE === -->
+        <section class="slide hairlines" aria-label="Limitations and Future Scope">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Limitations &amp; Future Scope</h2>
+                    <span class="lab-tag">CHAPTER 5 // HONEST ASSESSMENT &amp; AI PLAN</span>
+                </header>
+                <div class="two-col">
+                    <div class="col-panel reveal d2">
+                        <span class="mono-tag">01 // CURRENT LIMITATIONS</span>
+                        <h3 class="col-head">Acknowledged Constraints</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">Uplink Physics &amp; No 720p Proxy Yet</div>
+                                <div class="body-md">1.5 GB over 20 Mbps takes ~10 min; review playback needs 5–8 Mbps sustained. Proxy + chunked resume top the backlog.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Testnet Receipts &amp; Platform Key</div>
+                                <div class="body-md">Anchoring currently runs on Solana devnet; mainnet requires funded key &amp; approver-signed memos.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Functional vs. Empirical Evaluation</div>
+                                <div class="body-md">Validated functionally; next step is an 18–24 pair within-subjects study (target: ACM IMX / CSCW).</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-panel reveal d3">
+                        <span class="mono-tag">02 // PLANNED CONTENT INTELLIGENCE LAYER</span>
+                        <h3 class="col-head">Specified ML Pipeline</h3>
+                        <div class="rule-list">
+                            <div class="rule-item">
+                                <div class="rule-item-title">Segment Ranking (Short-Form Clips)</div>
+                                <div class="body-md">LambdaMART baseline on Whisper + FFmpeg features → Transformer ranker with creator-grouped CV (NDCG@3).</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Comment Digest &amp; Thumbnails</div>
+                                <div class="body-md">LoRA fine-tuned 7B classifier on 5k labelled comments (macro-F1); representative-frame thumbnail candidates.</div>
+                            </div>
+                            <div class="rule-item">
+                                <div class="rule-item-title">Human-in-the-Loop Gate</div>
+                                <div class="body-md">Every AI-generated clip or caption re-enters <span class="mono-tag">pending</span> review — nothing publishes without human approval.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">14 / 15</div>
+        </section>
+
+        <!-- === SLIDE 15: CONCLUSION & CLOSING === -->
+        <section class="slide hairlines" aria-label="Conclusion">
+            <div class="frame">
+                <div class="closing-wrap">
+                    <div class="cover-eyebrow reveal d1">15 — CONCLUSION</div>
+                    <h1 class="closing-h1 reveal d2">
+                        File transfer is a <em>delegation</em> problem.
+                    </h1>
+                    <div class="closing-pillars reveal d3">
+                        <div>
+                            <div class="micro" style="margin-bottom:10px;">01 · AUTHORITY</div>
+                            <p class="body-md">Scoped OAuth 2.0 grants instead of shared channel passwords.</p>
+                        </div>
+                        <div>
+                            <div class="micro" style="margin-bottom:10px;">02 · AGREEMENT</div>
+                            <p class="body-md">Server-enforced state machine instead of unanchored chat.</p>
+                        </div>
+                        <div>
+                            <div class="micro" style="margin-bottom:10px;">03 · PROVENANCE</div>
+                            <p class="body-md">Tamper-evident SHA-256 receipts instead of mutual recollection.</p>
+                        </div>
+                    </div>
+                    <div class="cover-ledger reveal d4">
+                        <div>
+                            <div class="ledger-k">Thank You · Questions &amp; Discussion</div>
+                            <div class="ledger-v">Vikas Patanvadiya · Maitra Prajapati · Krishna Patel · Nidhi Patel</div>
+                        </div>
+                        <div>
+                            <div class="ledger-k">Supervisor</div>
+                            <div class="ledger-v">Ms. Ujwala Petigara</div>
+                        </div>
+                        <div>
+                            <div class="ledger-k">Navrachana University</div>
+                            <div class="ledger-v">Dept. of CSE · Nov 2026</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">15 / 15</div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Fixed 1920x1080 stage scaling + keyboard, wheel, touch nav
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.wheelLock = false;
+        this.touchStartX = 0;
+
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.showSlide(0);
+    }
+
+    setupStageScale() {
+        const scale = () => {
+            const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * factor) / 2;
+            const y = (window.innerHeight - 1080 * factor) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+    }
+
+    setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+            if (e.target && e.target.getAttribute('contenteditable') === 'true') return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                this.next();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                this.prev();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                this.showSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                this.showSlide(this.slides.length - 1);
+            }
+        });
+    }
+
+    setupWheelNav() {
+        window.addEventListener('wheel', (e) => {
+            if (this.wheelLock || Math.abs(e.deltaY) < 25) return;
+            this.wheelLock = true;
+            if (e.deltaY > 0) this.next();
+            else this.prev();
+            setTimeout(() => { this.wheelLock = false; }, 450);
+        }, { passive: true });
+    }
+
+    setupTouchNav() {
+        window.addEventListener('touchstart', (e) => {
+            this.touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        window.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - this.touchStartX;
+            if (Math.abs(dx) > 50) {
+                if (dx < 0) this.next();
+                else this.prev();
+            }
+        }, { passive: true });
+    }
+
+    next() {
+        if (this.currentSlide < this.slides.length - 1) this.showSlide(this.currentSlide + 1);
+    }
+
+    prev() {
+        if (this.currentSlide > 0) this.showSlide(this.currentSlide - 1);
+    }
+
+    showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+            const active = i === this.currentSlide;
+            slide.classList.toggle('active', active);
+            slide.classList.toggle('visible', active);
+        });
+    }
+}
+
+/* ===========================================
+   INLINE TEXT EDITOR (HOVER HOTZONE OR E KEY)
+   =========================================== */
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.editToggle = document.getElementById('editToggle');
+        this.hotzone = document.querySelector('.edit-hotzone');
+        this.editableSelector = 'h1, h2, h3, p, td, th, .index-title, .index-desc, .index-tag, .ledger-v, .arch-item-title, .arch-item-desc, .rule-item-title, .mono-tag, .vbig-figure';
+        this.storageKey = 'medialayer-deck-edits-v1';
+
+        this.restoreEdits();
+        this.bindEvents();
+    }
+
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        this.editToggle.classList.toggle('active', this.isActive);
+        this.editToggle.textContent = this.isActive ? 'DONE EDITING (E)' : 'EDIT TEXT (E)';
+        document.querySelectorAll(this.editableSelector).forEach((el) => {
+            el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+        });
+        if (!this.isActive) this.saveEdits();
+    }
+
+    saveEdits() {
+        const snapshot = Array.from(document.querySelectorAll('.slide')).map((s) => s.innerHTML);
+        try { localStorage.setItem(this.storageKey, JSON.stringify(snapshot)); } catch (_) {}
+    }
+
+    restoreEdits() {
+        try {
+            const raw = localStorage.getItem(this.storageKey);
+            if (!raw) return;
+            const snapshot = JSON.parse(raw);
+            document.querySelectorAll('.slide').forEach((s, i) => {
+                if (snapshot[i]) s.innerHTML = snapshot[i];
+            });
+        } catch (_) {}
+    }
+
+    bindEvents() {
+        let hideTimeout = null;
+        this.editToggle.addEventListener('click', () => this.toggleEditMode());
+        this.hotzone.addEventListener('click', () => this.toggleEditMode());
+        this.hotzone.addEventListener('mouseenter', () => {
+            clearTimeout(hideTimeout);
+            this.editToggle.classList.add('show');
+        });
+        this.hotzone.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!this.isActive) this.editToggle.classList.remove('show');
+            }, 400);
+        });
+        this.editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        this.editToggle.addEventListener('mouseleave', () => {
+            hideTimeout = setTimeout(() => {
+                if (!this.isActive) this.editToggle.classList.remove('show');
+            }, 400);
+        });
+        document.addEventListener('keydown', (e) => {
+            if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') {
+                this.toggleEditMode();
+            }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                this.saveEdits();
+            }
+        });
+    }
+}
+
+new SlidePresentation();
+new InlineEditor();
+</script>
+</body>
+</html>
