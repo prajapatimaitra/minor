@@ -652,10 +652,10 @@ svg {
 }
 .vbig-figure {
     font-family: var(--font-serif);
-    font-size: 176px;
-    line-height: 0.9;
+    font-size: 164px;
+    line-height: 1.02;
     letter-spacing: -0.015em;
-    margin: 12px 0 18px 0;
+    margin: 28px 0 18px 0;
 }
 .pixel-chart {
     display: flex;
@@ -943,6 +943,170 @@ svg {
             <div class="pagenum">03 / 15</div>
         </section>
 
+        <!-- === SLIDE 04: PROPOSED SOLUTION === -->
+        <section class="slide hairlines" aria-label="Proposed Solution">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Solution Is MediaLayer</h2>
+                    <span class="lab-tag">A SECURE LAYER BETWEEN CREATOR &amp; EDITOR</span>
+                </header>
+                <div class="two-col" style="grid-template-columns: 0.95fr 1.05fr; align-items: center;">
+                    <div class="rule-list reveal d2">
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>Editors upload videos</strong> directly to MediaLayer</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>Creators review instantly</strong> — no download required</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>Approve / reject</strong> with structured feedback</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>Publish to YouTube &amp; Instagram</strong> via secure OAuth</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>Schedule publishing</strong> and let MediaLayer manage it</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>AI creates Shorts / Reels</strong> from long-form videos <span class="mono-tag">[PLANNED]</span></div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>AI generates thumbnails</strong> for videos <span class="mono-tag">[PLANNED]</span></div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="body-md"><strong>AI analyzes comments</strong> &amp; summarizes positive/negative feedback <span class="mono-tag">[PLANNED]</span></div>
+                        </div>
+                    </div>
+
+                    <div class="reveal d3" style="border: 1.5px solid var(--ink); background: var(--paper-2); padding: 28px;">
+                        <div class="micro" style="margin-bottom: 18px;">CREATOR–EDITOR COLLABORATION FLOW</div>
+                        <svg width="820" height="520" viewBox="0 0 820 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Editor box -->
+                            <rect x="30" y="210" width="190" height="96" rx="12" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="125" y="252" text-anchor="middle" fill="#16161A" font-family="Hanken Grotesk" font-size="18" font-weight="600">Editor sends video</text>
+                            <text x="125" y="278" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="14">to MediaLayer</text>
+
+                            <!-- Arrow Editor -> MediaLayer -->
+                            <path d="M125 210 V140 H268" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="268,133 282,140 268,147" fill="#1F2BE0"/>
+
+                            <!-- MediaLayer box -->
+                            <rect x="282" y="94" width="190" height="92" rx="12" stroke="#1F2BE0" stroke-width="2.5" fill="#F0EBDE"/>
+                            <text x="377" y="148" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="32">MediaLayer</text>
+
+                            <!-- Return loop MediaLayer -> Editor -->
+                            <path d="M377 94 V40 H14 V258 H18" stroke="#5560E5" stroke-width="1.5" stroke-dasharray="5 4"/>
+                            <polygon points="18,251 30,258 18,265" fill="#5560E5"/>
+
+                            <!-- Arrow MediaLayer -> Direct Upload diamond -->
+                            <path d="M472 140 H526" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="526,133 540,140 526,147" fill="#1F2BE0"/>
+
+                            <!-- Diamond: Direct upload -->
+                            <polygon points="615,74 690,140 615,206 540,140" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="615" y="132" text-anchor="middle" fill="#16161A" font-family="Hanken Grotesk" font-size="15" font-weight="600">Direct upload</text>
+                            <text x="615" y="154" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="13">no download</text>
+
+                            <!-- Diamond -> YouTube & Instagram -->
+                            <path d="M690 140 H735 V84 H742" stroke="#1F2BE0" stroke-width="2"/>
+                            <path d="M735 140 V214 H742" stroke="#1F2BE0" stroke-width="2"/>
+                            <ellipse cx="776" cy="70" rx="42" ry="30" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="776" y="75" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="14">YouTube</text>
+                            <ellipse cx="776" cy="222" rx="42" ry="30" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="776" y="227" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="13">Instagram</text>
+
+                            <!-- Creator view box (bottom right) -->
+                            <rect x="490" y="382" width="260" height="98" rx="12" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="620" y="424" text-anchor="middle" fill="#16161A" font-family="Hanken Grotesk" font-size="17" font-weight="600">Creator views video here</text>
+                            <text x="620" y="450" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="14">no need to download</text>
+
+                            <!-- Arrow Creator -> If changes needed diamond -->
+                            <path d="M490 431 H464" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="464,424 450,431 464,438" fill="#1F2BE0"/>
+
+                            <!-- Diamond: If changes needed -->
+                            <polygon points="377,364 450,431 377,498 304,431" stroke="#1F2BE0" stroke-width="2" fill="#F0EBDE"/>
+                            <text x="377" y="424" text-anchor="middle" fill="#16161A" font-family="Hanken Grotesk" font-size="15" font-weight="600">If changes</text>
+                            <text x="377" y="446" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="13">write here</text>
+
+                            <!-- Arrow Diamond -> MediaLayer -->
+                            <path d="M377 364 V200" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="370,200 377,186 384,200" fill="#1F2BE0"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">04 / 15</div>
+        </section>
+
+        <!-- === SLIDE 05: KEY FEATURES === -->
+        <section class="slide hairlines" aria-label="Key Features">
+            <div class="frame">
+                <header class="topbar reveal d1">
+                    <h2 class="topbar-title">Key Features</h2>
+                    <span class="lab-tag">PLATFORM CAPABILITIES // FEATURE &amp; BENEFIT</span>
+                </header>
+                <div class="two-col" style="gap: 56px;">
+                    <div class="rule-list reveal d2">
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">01 · Zero Downloads</div>
+                            <div class="body-md">Saves hours; no storage bloat or version conflicts.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">02 · Direct Browser Preview</div>
+                            <div class="body-md">Review videos instantly through secure streaming.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">03 · Secure Auth Integration</div>
+                            <div class="body-md">YouTube API; no credential sharing + Instagram via Meta API.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">04 · Structured Feedback</div>
+                            <div class="body-md">Comments &amp; annotations for precise revisions.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">05 · Real-Time Status Tracking</div>
+                            <div class="body-md">Pending → Approved → Scheduled → Published.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">06 · One-Click Publishing</div>
+                            <div class="body-md">Auto-upload approved videos directly to YouTube.</div>
+                        </div>
+                    </div>
+
+                    <div class="rule-list reveal d3">
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">07 · Smart Scheduling</div>
+                            <div class="body-md">Schedule content in advance; MediaLayer handles publishing.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">08 · AI Clip Generator <span style="opacity:0.65;">[PLANNED]</span></div>
+                            <div class="body-md">Automatically find &amp; create Shorts/Reels from long videos.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">09 · AI Thumbnail Generator <span style="opacity:0.65;">[PLANNED]</span></div>
+                            <div class="body-md">Generate engaging thumbnails for uploaded videos.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">10 · AI Comment Insights <span style="opacity:0.65;">[PLANNED]</span></div>
+                            <div class="body-md">Summarize positive, negative &amp; important audience feedback.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">11 · Smart Notifications</div>
+                            <div class="body-md">Email + in-app notifications keep everyone synced.</div>
+                        </div>
+                        <div class="rule-item" style="padding: 13px 0;">
+                            <div class="rule-item-title" style="font-size: 22px; font-weight: 500;">12 · In-Platform Editing Tool <span style="opacity:0.65;">[PLANNED]</span></div>
+                            <div class="body-md">Trim, cut, and refine drafts directly inside MediaLayer.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
+            <div class="pagenum">05 / 15</div>
+        </section>
+
         <!-- === SLIDE 04: LITERATURE & COMMERCIAL LANDSCAPE === -->
         <section class="slide hairlines" aria-label="Commercial Landscape">
             <div class="frame">
@@ -997,13 +1161,6 @@ svg {
                             <td class="ml-col">Planned (Ch. 5)</td>
                         </tr>
                         <tr>
-                            <td class="cap-name">Verifiable approval receipt</td>
-                            <td>No</td>
-                            <td>No</td>
-                            <td>No</td>
-                            <td class="ml-col">Yes (SHA-256 Memo)</td>
-                        </tr>
-                        <tr>
                             <td class="cap-name">Two-person creator team pricing</td>
                             <td>Enterprise</td>
                             <td>Yes (post-pub)</td>
@@ -1014,7 +1171,7 @@ svg {
                 </table>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">04 / 15</div>
+            <div class="pagenum">06 / 15</div>
         </section>
 
         <!-- === SLIDE 05: PROPOSED MEDIALAYER WORKFLOW === -->
@@ -1092,7 +1249,7 @@ svg {
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">05 / 15</div>
+            <div class="pagenum">07 / 15</div>
         </section>
 
         <!-- === SLIDE 06: SYSTEM ARCHITECTURE === -->
@@ -1156,7 +1313,7 @@ svg {
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">06 / 15</div>
+            <div class="pagenum">08 / 15</div>
         </section>
 
         <!-- === SLIDE 07: SUBMISSION LIFECYCLE STATE MACHINE === -->
@@ -1170,24 +1327,24 @@ svg {
                     <div class="diagram-svg-wrap reveal d2">
                         <svg width="1740" height="450" viewBox="0 0 1740 450" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <!-- Start circle -->
-                            <circle cx="50" cy="200" r="18" fill="#1F2BE0"/>
-                            <path d="M68 200 H170" stroke="#1F2BE0" stroke-width="2"/>
-                            <polygon points="170,193 184,200 170,207" fill="#1F2BE0"/>
-                            <text x="82" y="182" fill="#1F2BE0" font-family="DM Mono" font-size="15">create (editor)</text>
+                            <circle cx="32" cy="200" r="18" fill="#1F2BE0"/>
+                            <path d="M50 200 H196" stroke="#1F2BE0" stroke-width="2"/>
+                            <polygon points="196,193 210,200 196,207" fill="#1F2BE0"/>
+                            <text x="125" y="178" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">create (editor)</text>
 
                             <!-- pending -->
-                            <rect x="184" y="140" width="250" height="120" rx="14" stroke="#1F2BE0" stroke-width="2.5" fill="#E6E0CE"/>
-                            <text x="309" y="210" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="40">pending</text>
+                            <rect x="210" y="140" width="230" height="120" rx="14" stroke="#1F2BE0" stroke-width="2.5" fill="#E6E0CE"/>
+                            <text x="325" y="210" text-anchor="middle" fill="#1F2BE0" font-family="Newsreader" font-size="40">pending</text>
 
                             <!-- pending -> approved -->
-                            <path d="M434 185 H650" stroke="#1F2BE0" stroke-width="2"/>
+                            <path d="M440 185 H650" stroke="#1F2BE0" stroke-width="2"/>
                             <polygon points="650,178 664,185 650,192" fill="#1F2BE0"/>
-                            <text x="542" y="168" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">approve (creator)</text>
+                            <text x="552" y="168" text-anchor="middle" fill="#1F2BE0" font-family="DM Mono" font-size="15">approve (creator)</text>
 
                             <!-- approved -> pending (rollback) -->
-                            <path d="M664 225 H448" stroke="#5560E5" stroke-width="1.5" stroke-dasharray="6 4"/>
-                            <polygon points="448,218 434,225 448,232" fill="#5560E5"/>
-                            <text x="542" y="252" text-anchor="middle" fill="#5560E5" font-family="DM Mono" font-size="14">rollback</text>
+                            <path d="M664 225 H454" stroke="#5560E5" stroke-width="1.5" stroke-dasharray="6 4"/>
+                            <polygon points="454,218 440,225 454,232" fill="#5560E5"/>
+                            <text x="552" y="252" text-anchor="middle" fill="#5560E5" font-family="DM Mono" font-size="14">rollback</text>
 
                             <!-- approved -->
                             <rect x="664" y="140" width="270" height="120" rx="14" stroke="#1F2BE0" stroke-width="2.5" fill="#F0EBDE"/>
@@ -1241,7 +1398,7 @@ svg {
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">07 / 15</div>
+            <div class="pagenum">09 / 15</div>
         </section>
 
         <!-- === SLIDE 08: SECURITY & ZERO-DOWNLOAD STREAMING === -->
@@ -1292,7 +1449,7 @@ svg {
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">08 / 15</div>
+            <div class="pagenum">10 / 15</div>
         </section>
 
         <!-- === SLIDE 09: DELEGATED PUBLISHING === -->
@@ -1343,53 +1500,7 @@ svg {
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">09 / 15</div>
-        </section>
-
-        <!-- === SLIDE 10: TAMPER-EVIDENT APPROVAL RECEIPTS === -->
-        <section class="slide hairlines" aria-label="Approval Receipts">
-            <div class="frame">
-                <header class="topbar reveal d1">
-                    <h2 class="topbar-title">Tamper-Evident Receipts</h2>
-                    <span class="lab-tag">SECTION 3.7 &amp; 4.3.9 // WORKFLOW PROVENANCE</span>
-                </header>
-                <div class="receipt-layout">
-                    <div class="reveal d2">
-                        <div class="formula-block">
-                            <div class="micro">CANONICAL DIGEST CONSTRUCTION</div>
-                            <div class="formula-code">
-                                canonical = "${videoId}|${projectId}|${version}|${approverId}|${ts}"<br>
-                                digest = SHA256(canonical).slice(0, 16)<br>
-                                memo = JSON.stringify({ app: "medialayer", d: digest })
-                            </div>
-                        </div>
-                        <p class="body-lg">
-                            Proves <em>who approved what, and when</em> without trusting the application database — and without exposing any media, title, or personal data on a public ledger.
-                        </p>
-                    </div>
-
-                    <div class="rule-list reveal d3">
-                        <div class="rule-item">
-                            <div class="rule-item-title">01 · Zero PII Leaves System</div>
-                            <div class="body-md">Public Solana Memo stores only a 16-hex-character digest.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-item-title">02 · Independent Verification</div>
-                            <div class="body-md">Either party holding the 5 canonical facts can recompute and verify the match.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-item-title">03 · Evidence, Not a Control</div>
-                            <div class="body-md">Anchored asynchronously off the critical path; ledger downtime never blocks an approval.</div>
-                        </div>
-                        <div class="rule-item">
-                            <div class="rule-item-title">04 · Versioned History</div>
-                            <div class="body-md">Rollback + re-approval writes receipt v2 rather than overwriting v1.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">10 / 15</div>
+            <div class="pagenum">11 / 15</div>
         </section>
 
         <!-- === SLIDE 11: COST MODEL & CAPACITY ANALYSIS === -->
@@ -1401,76 +1512,76 @@ svg {
                 </header>
                 <div class="cost-layout">
                     <div class="reveal d2">
-                        <span class="mono-tag">ACTIVE CREATOR MEDIA COST / MONTH</span>
-                        <div class="vbig-figure">$2.48</div>
-                        <p class="body-lg" style="margin-bottom: 28px;">
-                            ~28% of a $9/mo creator plan (at 8 submissions × 1.5 GB, 60-day retention, 4 published).
+                        <span class="mono-tag">SINGLE FLAT PLAN // CUSTOMER PRICE PER MONTH</span>
+                        <div class="vbig-figure">$9<span style="font-size:64px; color:var(--ink-soft);">/mo</span></div>
+                        <p class="body-lg" style="margin-bottom: 24px;">
+                            One flat price per creator — includes browser review, OAuth publishing (YouTube &amp; Instagram), and approval receipts.
                         </p>
                         <div class="rule-list">
                             <div class="rule-item">
-                                <div class="rule-item-title">Lever 1: 30-Day Post-Publish Deletion</div>
-                                <div class="body-md">Halves stored volume (-$0.45/mo); receipt digest survives deletion.</div>
+                                <div class="rule-item-title">Why $9/mo Needs Cloudflare R2 ($0.36/user)</div>
+                                <div class="body-md">On Cloudinary ($13.48/user), $9 loses $4.48/mo; migrating to R2 yields <strong>+$8.64/user</strong> margin.</div>
                             </div>
                             <div class="rule-item">
-                                <div class="rule-item-title">Lever 2: 720p Review Proxy</div>
-                                <div class="body-md">Cuts review egress ~75%, dropping total media cost by 30% to ~$1.75/mo.</div>
+                                <div class="rule-item-title">Break-Even on R2</div>
+                                <div class="body-md"><strong>~5 paying creators</strong> cover $41/mo base infra · <strong>~28 creators</strong> cover $241/mo with AI GPU.</div>
                             </div>
                             <div class="rule-item">
-                                <div class="rule-item-title">Break-Even Point</div>
-                                <div class="body-md">~7 paying creators today ($41/mo fixed) · ~38 with planned AI GPU ($241/mo).</div>
+                                <div class="rule-item-title">Solvency &amp; Retention Controls</div>
+                                <div class="body-md">No permanent free tier (7-day trial), 30-day retention, off-provider proxy, finite Pro cap.</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="reveal d3" style="display:flex; flex-direction:column; justify-content:center;">
-                        <div class="micro" style="margin-bottom: 16px;">MONTHLY COST BREAKDOWN (USD / CREATOR)</div>
+                        <div class="micro" style="margin-bottom: 16px;">IDENTICAL WORKLOAD ACROSS PROVIDERS (USD / CREATOR / MO)</div>
                         <div class="pixel-chart">
-                            <!-- Stored Volume: $0.96 -> 10/12 cells -->
+                            <!-- Cloudinary Advanced: $13.48 -> 12/12 cells -->
                             <div class="bar-col">
-                                <span class="bar-val">$0.96</span>
+                                <span class="bar-val">$13.48</span>
                                 <div class="bar-stack">
                                     <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
                                     <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
+                                    <div class="cell on"></div><div class="cell on"></div>
+                                </div>
+                                <span class="bar-lbl">Cloudinary<br>Advanced</span>
+                            </div>
+                            <!-- AWS S3 + CloudFront: $1.99 -> 2/12 cells -->
+                            <div class="bar-col">
+                                <span class="bar-val">$1.99</span>
+                                <div class="bar-stack">
+                                    <div class="cell on"></div><div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                                    <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
                                     <div class="cell"></div><div class="cell"></div>
                                 </div>
-                                <span class="bar-lbl">Storage<br>12 GB-mo</span>
+                                <span class="bar-lbl">S3 +<br>CloudFront</span>
                             </div>
-                            <!-- Review Egress: $0.98 -> 10/12 cells -->
+                            <!-- Bunny Edge + CDN: $0.41 -> 1/12 cells -->
                             <div class="bar-col">
-                                <span class="bar-val">$0.98</span>
+                                <span class="bar-val">$0.41</span>
                                 <div class="bar-stack">
-                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
-                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
-                                    <div class="cell"></div><div class="cell"></div>
-                                </div>
-                                <span class="bar-lbl">Review<br>10.9 GB</span>
-                            </div>
-                            <!-- Publish Egress: $0.54 -> 6/12 cells -->
-                            <div class="bar-col">
-                                <span class="bar-val">$0.54</span>
-                                <div class="bar-stack">
-                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
                                     <div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                                    <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
                                     <div class="cell"></div><div class="cell"></div>
                                 </div>
-                                <span class="bar-lbl">Publish<br>6.0 GB</span>
+                                <span class="bar-lbl">Bunny<br>Edge + CDN</span>
                             </div>
-                            <!-- With Proxy Target: $1.75 total -> 9/12 -->
+                            <!-- Cloudflare R2: $0.36 -> 1/12 cells -->
                             <div class="bar-col">
-                                <span class="bar-val">$1.75</span>
+                                <span class="bar-val">$0.36</span>
                                 <div class="bar-stack">
-                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div>
-                                    <div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell on"></div><div class="cell"></div>
+                                    <div class="cell on"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
+                                    <div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div>
                                     <div class="cell"></div><div class="cell"></div>
                                 </div>
-                                <span class="bar-lbl">With Proxy<br>(Target)</span>
+                                <span class="bar-lbl">Cloudflare<br>R2 (0 Egress)</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">11 / 15</div>
+            <div class="pagenum">12 / 15</div>
         </section>
 
         <!-- === SLIDE 12: ENGINEERING PROBLEMS & RESOLUTIONS === -->
@@ -1502,46 +1613,9 @@ svg {
                         <span class="body-md">Poll container status to <span class="mono-tag">FINISHED</span>; log each step's error separately.</span>
                     </div>
                     <div class="eng-row">
-                        <span class="mono-tag">Self-transfer plan bypass</span>
-                        <span class="body-md">Payer wallet equaled platform wallet, verifying 0-value tx.</span>
-                        <span class="body-md">Verify receiver balance actually increased; explicitly reject self-transfers.</span>
-                    </div>
-                    <div class="eng-row">
                         <span class="mono-tag">OAuth CSRF &amp; Cold Starts</span>
                         <span class="body-md">Unvalidated callback state; scale-to-zero latency.</span>
                         <span class="body-md">Server-persisted single-use OAuth state; esbuild single-file CJS + health probe.</span>
-                    </div>
-                </div>
-            </div>
-            <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
-            <div class="pagenum">12 / 15</div>
-        </section>
-
-        <!-- === SLIDE 13: TESTING & VALIDATION === -->
-        <section class="slide hairlines" aria-label="Testing and Validation">
-            <div class="frame">
-                <header class="topbar reveal d1">
-                    <h2 class="topbar-title">Testing &amp; Validation</h2>
-                    <span class="lab-tag">SECTION 4.5 // 15 OF 15 CASES PASSING</span>
-                </header>
-                <div class="test-grid reveal d2">
-                    <div>
-                        <div class="test-item"><span class="test-id">T1</span><span class="body-md">1.2 GB master upload with live progress</span><span class="test-pass">PASS</span></div>
-                        <div class="test-item"><span class="test-id">T2</span><span class="body-md">Browser playback without download or raw URL</span><span class="test-pass">PASS</span></div>
-                        <div class="test-item"><span class="test-id">T3</span><span class="body-md">Cross-creator access attempt with valid token</span><span class="test-pass">403/404</span></div>
-                        <div class="test-item"><span class="test-id">T4</span><span class="body-md">Editor calls <span class="mono-tag">/approve</span> route directly</span><span class="test-pass">BLOCKED</span></div>
-                        <div class="test-item"><span class="test-id">T5</span><span class="body-md">Reject submitted with empty feedback body</span><span class="test-pass">BLOCKED</span></div>
-                        <div class="test-item"><span class="test-id">T6</span><span class="body-md">Signed URL replayed after 1-hour expiry</span><span class="test-pass">REJECTED</span></div>
-                        <div class="test-item"><span class="test-id">T7–T8</span><span class="body-md">Async YouTube &amp; Instagram Reels publishing</span><span class="test-pass">PASS</span></div>
-                    </div>
-                    <div>
-                        <div class="test-item"><span class="test-id">T9</span><span class="body-md">4th submission in month on free plan</span><span class="test-pass">QUOTA</span></div>
-                        <div class="test-item"><span class="test-id">T10</span><span class="body-md">Self-transfer plan payment attempt</span><span class="test-pass">REJECTED</span></div>
-                        <div class="test-item"><span class="test-id">T11</span><span class="body-md">Approval while Solana RPC is unreachable</span><span class="test-pass">SUCCEEDS</span></div>
-                        <div class="test-item"><span class="test-id">T12</span><span class="body-md">Scheduled release + idempotent reminders</span><span class="test-pass">PASS</span></div>
-                        <div class="test-item"><span class="test-id">T13</span><span class="body-md">Repository &amp; client bundle secret scan</span><span class="test-pass">CLEAN</span></div>
-                        <div class="test-item"><span class="test-id">T14</span><span class="body-md">Rollback attempt on already-published item</span><span class="test-pass">REFUSED</span></div>
-                        <div class="test-item"><span class="test-id">T15</span><span class="body-md">Android PWA install &amp; 2-tap review decision</span><span class="test-pass">PASS</span></div>
                     </div>
                 </div>
             </div>
@@ -1603,39 +1677,13 @@ svg {
         <!-- === SLIDE 15: CONCLUSION & CLOSING === -->
         <section class="slide hairlines" aria-label="Conclusion">
             <div class="frame">
-                <div class="closing-wrap">
-                    <div class="cover-eyebrow reveal d1">15 — CONCLUSION</div>
-                    <h1 class="closing-h1 reveal d2">
-                        File transfer is a <em>delegation</em> problem.
+                <div class="closing-wrap" style="align-items: center; text-align: center;">
+                    <div class="cover-eyebrow reveal d1" style="letter-spacing: 0.2em; margin-bottom: 32px;">MEDIALAYER // THANK YOU</div>
+                    <h1 class="closing-h1 reveal d2" style="font-size: 148px; line-height: 0.96; max-width: 1460px; margin-bottom: 0;">
+                        The layer that makes<br>media <em>move</em>.
                     </h1>
-                    <div class="closing-pillars reveal d3">
-                        <div>
-                            <div class="micro" style="margin-bottom:10px;">01 · AUTHORITY</div>
-                            <p class="body-md">Scoped OAuth 2.0 grants instead of shared channel passwords.</p>
-                        </div>
-                        <div>
-                            <div class="micro" style="margin-bottom:10px;">02 · AGREEMENT</div>
-                            <p class="body-md">Server-enforced state machine instead of unanchored chat.</p>
-                        </div>
-                        <div>
-                            <div class="micro" style="margin-bottom:10px;">03 · PROVENANCE</div>
-                            <p class="body-md">Tamper-evident SHA-256 receipts instead of mutual recollection.</p>
-                        </div>
-                    </div>
-                    <div class="cover-ledger reveal d4">
-                        <div>
-                            <div class="ledger-k">Thank You · Questions &amp; Discussion</div>
-                            <div class="ledger-v">Vikas Patanvadiya · Maitra Prajapati · Krishna Patel · Nidhi Patel</div>
-                        </div>
-                        <div>
-                            <div class="ledger-k">Supervisor</div>
-                            <div class="ledger-v">Ms. Ujwala Petigara</div>
-                        </div>
-                        <div>
-                            <div class="ledger-k">Navrachana University</div>
-                            <div class="ledger-v">Dept. of CSE · Nov 2026</div>
-                        </div>
-                    </div>
+                    <div class="reveal d3" style="width: 120px; height: 1.5px; background: var(--ink); margin: 48px auto 28px;"></div>
+                    <div class="mono-tag reveal d4" style="letter-spacing: 0.14em; color: var(--ink-soft);">QUESTIONS &amp; DISCUSSION</div>
                 </div>
             </div>
             <div class="nav-hint">← → / SPACE TO NAVIGATE · E TO EDIT</div>
@@ -1745,7 +1793,7 @@ class InlineEditor {
         this.editToggle = document.getElementById('editToggle');
         this.hotzone = document.querySelector('.edit-hotzone');
         this.editableSelector = 'h1, h2, h3, p, td, th, .index-title, .index-desc, .index-tag, .ledger-v, .arch-item-title, .arch-item-desc, .rule-item-title, .mono-tag, .vbig-figure';
-        this.storageKey = 'medialayer-deck-edits-v1';
+        this.storageKey = 'medialayer-deck-edits-v2';
 
         this.restoreEdits();
         this.bindEvents();
