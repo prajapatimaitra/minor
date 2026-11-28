@@ -1601,9 +1601,9 @@ svg {
                         <span class="body-md">Poll container status to <span class="mono-tag">FINISHED</span>; log each step's error separately.</span>
                     </div>
                     <div class="eng-row">
-                        <span class="mono-tag">OAuth CSRF &amp; Cold Starts</span>
-                        <span class="body-md">Unvalidated callback state; scale-to-zero latency.</span>
-                        <span class="body-md">Server-persisted single-use OAuth state; esbuild single-file CJS + health probe.</span>
+                        <span class="mono-tag">OAuth Callback CSRF</span>
+                        <span class="body-md">Callback accepted any unvalidated state parameter.</span>
+                        <span class="body-md">Server-persisted single-use, expiring OAuth state validated on return.</span>
                     </div>
                 </div>
             </div>
